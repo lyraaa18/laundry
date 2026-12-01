@@ -5,13 +5,21 @@ class MysqlDB {
     private static $pdo = null;
     private $db;
 
+    private static function getEnvVar($key, $default = null) {
+        $val = getenv($key);
+        if ($val !== false) return $val;
+        if (isset($_ENV[$key])) return $_ENV[$key];
+        if (isset($_SERVER[$key])) return $_SERVER[$key];
+        return $default;
+    }
+
     public function __construct() {
         if (self::$pdo === null) {
-            $host   = getenv('DB_HOST') ?: 'localhost';
-            $port   = getenv('DB_PORT') ?: '3306';
-            $dbname = getenv('DB_NAME') ?: 'laundry_db';
-            $user   = getenv('DB_USER') ?: 'root';
-            $pass   = getenv('DB_PASS') !== false ? getenv('DB_PASS') : '';
+            $host   = self::getEnvVar('DB_HOST', 'localhost');
+            $port   = self::getEnvVar('DB_PORT', '3306');
+            $dbname = self::getEnvVar('DB_NAME', 'laundry_db');
+            $user   = self::getEnvVar('DB_USER', 'root');
+            $pass   = self::getEnvVar('DB_PASS', '');
 
             $dsn = "mysql:host={$host};port={$port};dbname={$dbname};charset=utf8mb4";
             $options = [
@@ -19,6 +27,29 @@ class MysqlDB {
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 PDO::ATTR_EMULATE_PREPARES => false,
             ];
+
+            // Aktifkan TLS/SSL otomatis untuk TiDB Cloud atau jika DB_SSL=true
+            $useSsl = self::getEnvVar('DB_SSL', '');
+            $isTiDb = stripos($host, 'tidbcloud.com') !== false || (string)$port === '4000';
+            if ($useSsl === 'true' || $useSsl === '1' || $isTiDb) {
+                $caCandidates = array_filter([
+                    self::getEnvVar('DB_SSL_CA', ''),
+                    __DIR__ . '/isrgrootx1.pem',
+                    '/etc/ssl/certs/ca-certificates.crt',
+                    '/etc/pki/tls/certs/ca-bundle.crt',
+                    '/etc/ssl/cert.pem',
+                    'C:/laragon/etc/ssl/cacert.pem',
+                ]);
+                foreach ($caCandidates as $caPath) {
+                    if (file_exists($caPath)) {
+                        $options[PDO::MYSQL_ATTR_SSL_CA] = $caPath;
+                        break;
+                    }
+                }
+                if (self::getEnvVar('DB_SSL_VERIFY', 'true') === 'false') {
+                    $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = false;
+                }
+            }
 
             try {
                 self::$pdo = new PDO($dsn, $user, $pass, $options);

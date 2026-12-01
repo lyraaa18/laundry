@@ -125,7 +125,7 @@ VALUES ('owner_1', 'owner1', '$2y$10$4DZrUNxIWRA3r3vylmorQeE08ZYBEpF7qmNtsK2Uk25
 ON DUPLICATE KEY UPDATE name=VALUES(name);
 
 INSERT INTO settings (id, business_name, address, phone, receipt_note, wa_template, owner_id)
-VALUES ('set_owner_1', 'TKH Laundry Pro', 'Jl. Kaliurang KM 5', '081234567890', 'Terima kasih telah mempercayakan laundry Anda kepada kami.', 'Halo *{customer_name}*,\n\nPesanan Anda *{order_number}* telah selesai. Silakan diambil ya!\n\nTerima kasih.', 'owner_1')
+VALUES ('set_owner_1', 'TKH Laundry', 'Jl. Kaliurang KM 5', '081234567890', 'Terima kasih telah mempercayakan laundry Anda kepada kami.', 'Halo *{customer_name}*,\n\nPesanan Anda *{order_number}* telah selesai. Silakan diambil ya!\n\nTerima kasih.', 'owner_1')
 ON DUPLICATE KEY UPDATE business_name=VALUES(business_name);
 
 INSERT INTO parfums (id, name, owner_id) VALUES 
