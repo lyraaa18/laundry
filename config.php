@@ -5,11 +5,41 @@ class MysqlDB {
     private static $pdo = null;
     private $db;
 
-    private static function getEnvVar($key, $default = null) {
-        $val = getenv($key);
-        if ($val !== false) return $val;
-        if (isset($_ENV[$key])) return $_ENV[$key];
-        if (isset($_SERVER[$key])) return $_SERVER[$key];
+    private static $dotEnvCache = null;
+
+    private static function loadDotEnv() {
+        if (self::$dotEnvCache !== null) return self::$dotEnvCache;
+        self::$dotEnvCache = [];
+        $envFile = __DIR__ . '/.env';
+        if (file_exists($envFile)) {
+            $lines = @file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+            if (is_array($lines)) {
+                foreach ($lines as $line) {
+                    $line = trim($line);
+                    if ($line === '' || str_starts_with($line, '#') || strpos($line, '=') === false) continue;
+                    [$k, $v] = explode('=', $line, 2);
+                    $k = trim($k);
+                    $v = trim($v);
+                    if ((str_starts_with($v, '"') && str_ends_with($v, '"')) || (str_starts_with($v, "'") && str_ends_with($v, "'"))) {
+                        $v = substr($v, 1, -1);
+                    }
+                    self::$dotEnvCache[$k] = $v;
+                }
+            }
+        }
+        return self::$dotEnvCache;
+    }
+
+    private static function getEnvVar($key, $default = null, $aliases = []) {
+        $keys = array_merge([$key], $aliases);
+        $dotEnv = self::loadDotEnv();
+        foreach ($keys as $k) {
+            $val = getenv($k);
+            if ($val !== false && $val !== '') return trim($val);
+            if (isset($_ENV[$k]) && $_ENV[$k] !== '') return trim((string)$_ENV[$k]);
+            if (isset($_SERVER[$k]) && $_SERVER[$k] !== '') return trim((string)$_SERVER[$k]);
+            if (isset($dotEnv[$k]) && $dotEnv[$k] !== '') return trim((string)$dotEnv[$k]);
+        }
         return $default;
     }
 
@@ -17,9 +47,9 @@ class MysqlDB {
         if (self::$pdo === null) {
             $host   = self::getEnvVar('DB_HOST', 'localhost');
             $port   = self::getEnvVar('DB_PORT', '3306');
-            $dbname = self::getEnvVar('DB_NAME', 'laundry_db');
-            $user   = self::getEnvVar('DB_USER', 'root');
-            $pass   = self::getEnvVar('DB_PASS', '');
+            $dbname = self::getEnvVar('DB_NAME', 'laundry_db', ['DB_DATABASE']);
+            $user   = self::getEnvVar('DB_USER', 'root', ['DB_USERNAME']);
+            $pass   = self::getEnvVar('DB_PASS', '', ['DB_PASSWORD']);
 
             $dsn = "mysql:host={$host};port={$port};dbname={$dbname};charset=utf8mb4";
             $options = [
@@ -31,6 +61,7 @@ class MysqlDB {
             // Aktifkan TLS/SSL otomatis untuk TiDB Cloud atau jika DB_SSL=true
             $useSsl = self::getEnvVar('DB_SSL', '');
             $isTiDb = stripos($host, 'tidbcloud.com') !== false || (string)$port === '4000';
+            $usedCa = 'none';
             if ($useSsl === 'true' || $useSsl === '1' || $isTiDb) {
                 $caCandidates = array_filter([
                     self::getEnvVar('DB_SSL_CA', ''),
@@ -43,6 +74,7 @@ class MysqlDB {
                 foreach ($caCandidates as $caPath) {
                     if (file_exists($caPath)) {
                         $options[PDO::MYSQL_ATTR_SSL_CA] = $caPath;
+                        $usedCa = $caPath;
                         break;
                     }
                 }
@@ -54,7 +86,18 @@ class MysqlDB {
             try {
                 self::$pdo = new PDO($dsn, $user, $pass, $options);
             } catch (PDOException $e) {
-                die("Koneksi Database Gagal: " . $e->getMessage());
+                $hasPrefix = strpos($user, '.') !== false ? 'yes' : 'no';
+                $diag = sprintf(
+                    ' [host=%s, port=%s, db=%s, user_len=%d, user_has_dot=%s, pass_len=%d, ssl_ca=%s]',
+                    $host,
+                    $port,
+                    $dbname,
+                    strlen($user),
+                    $hasPrefix,
+                    strlen($pass),
+                    $usedCa
+                );
+                die("Koneksi Database Gagal: " . $e->getMessage() . $diag);
             }
         }
         $this->db = self::$pdo;
