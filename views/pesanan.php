@@ -100,7 +100,9 @@ usort($orders, function($a, $b) {
                     </td>
                     <td style="text-align: right;">
                         <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                            <?php if (ENABLE_PRINTER_FEATURE): ?>
                             <button onclick="openPrintModal('<?php echo $o['id']; ?>')" class="btn-primary" style="background: #f1f5f9; color: #1e293b; padding: 8px 12px; font-size: 0.85rem; border: 1px solid #e2e8f0;"><i class="fas fa-print"></i> Nota</button>
+                            <?php endif; ?>
                             
                             <?php if(!$is_paid && $o['status'] != 'Dibatalkan' && $o['status'] != 'cancelled'): ?>
                                 <button onclick="payOrder('<?php echo $o['id']; ?>', <?php echo $o['grand_total'] - ($o['paid_amount'] + $o['balance_used']); ?>)" class="btn-primary" style="background: #f59e0b; padding: 8px 12px; font-size: 0.85rem;"><i class="fas fa-money-bill-wave"></i> Pelunasan</button>
@@ -137,6 +139,7 @@ var receiptNoteText = <?php echo json_encode($settings['receipt_note'] ?? 'Terim
 var businessAddressText = <?php echo json_encode($settings['address'] ?? '-'); ?>;
 var businessPhoneText = <?php echo json_encode($settings['phone'] ?? '-'); ?>;
 
+<?php if (ENABLE_PRINTER_FEATURE): ?>
 function sanitizeForPrinter(text) {
     return (text || '')
         .toString()
@@ -436,6 +439,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
 });
+<?php endif; ?>
 
 async function payOrder(id, sisa) {
     const o = orders.find(x => x.id == id);
@@ -453,6 +457,10 @@ async function payOrder(id, sisa) {
     document.getElementById("pay-val-balance-used").value = balanceUsed;
     document.getElementById("pay-grand-total").innerText = "Rp " + (sisa - balanceUsed).toLocaleString("id-ID");
     document.getElementById("pay-input").value = sisa - balanceUsed;
+    document.getElementById("valPayMethod").value = "Cash";
+    document.getElementById("txtPayMethod").innerText = "Cash (Tunai)";
+    const qrisPayBox = document.getElementById("qrisBoxPayMethod");
+    if (qrisPayBox) qrisPayBox.style.display = "none";
     
     calculateChange();
     toggleModal('payModal', true);
@@ -482,6 +490,7 @@ async function processPayment() {
     else alert("Gagal memproses pembayaran");
 }
 
+<?php if (ENABLE_PRINTER_FEATURE): ?>
 var selectedOrderId = null;
 function openPrintModal(id) {
     selectedOrderId = id;
@@ -504,6 +513,7 @@ function printReceipt(type) {
             alert('Cetak Bluetooth gagal: ' + err.message);
         });
 }
+<?php endif; ?>
 
 async function completeOrder(id, waUrl) {
     if(!confirm("Selesaikan pesanan?")) return;
@@ -519,6 +529,7 @@ async function completeOrder(id, waUrl) {
 }
 </script>
 
+<?php if (ENABLE_PRINTER_FEATURE): ?>
 <!-- Modal Pilihan Cetak -->
 <div id="printChoiceModal" class="modal-pro">
     <div class="modal-content" style="max-width: 350px; text-align: center;">
@@ -571,6 +582,7 @@ async function completeOrder(id, waUrl) {
         </div>
     </div>
 </div>
+<?php endif; ?>
 
 <div id="print-area" style="display:none;">
 
@@ -724,9 +736,15 @@ async function completeOrder(id, waUrl) {
                 <input type="hidden" id="valPayMethod" value="Cash">
                 <div id="dropPayMethod" class="dropdown-box">
                     <div class="drop-item" onclick="selItem('PayMethod', 'Cash', 'Cash (Tunai)')">Cash (Tunai)</div>
-                    <div class="drop-item" onclick="selItem('PayMethod', 'Transfer', 'Transfer Bank')">Transfer Bank</div>
+                    <!-- <div class="drop-item" onclick="selItem('PayMethod', 'Transfer', 'Transfer Bank')">Transfer Bank</div> -->
                     <div class="drop-item" onclick="selItem('PayMethod', 'QRIS', 'QRIS')">QRIS</div>
                 </div>
+            </div>
+            <div id="qrisBoxPayMethod" style="display: none; background: #fffbeb; border: 1px solid #fde68a; border-radius: 16px; padding: 14px; text-align: center;">
+                <div style="font-size: 0.8rem; font-weight: 800; color: #92400e; margin-bottom: 8px;">
+                    <i class="fas fa-qrcode"></i> Scan QRIS untuk Pembayaran
+                </div>
+                <img src="assets/qris.jpeg" alt="QRIS Pembayaran" style="width: 100%; max-width: 240px; height: auto; border-radius: 12px; border: 1px solid #fcd34d; background: #fff; display: block; margin: 0 auto;">
             </div>
             <div style="display: flex; justify-content: space-between; align-items: center; padding: 15px; background: #f0fdf4; border-radius: 12px; border: 1px solid #bbf7d0;">
                 <span style="font-weight: 700; color: #166534;">Kembalian:</span>

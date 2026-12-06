@@ -41,7 +41,7 @@ if ($current_role == 'superadmin') {
     </style>
     <header style="margin-bottom: 32px;">
         <div class="header-title">
-            <h2 style="font-size: 1.8rem; font-weight: 900; color: #1e293b;"><i class="fas fa-server" style="color: #6366f1;"></i> Panel Infrastruktur SaaS</h2>
+            <h2 style="font-size: 1.8rem; font-weight: 900; color: #1e293b;"><i class="fas fa-server" style="color: #6366f1;"></i> Panel Administrator</h2>
             <p style="color: #64748b;">Monitoring lisensi dan status sistem global.</p>
         </div>
     </header>
@@ -196,10 +196,10 @@ $recent_orders = array_slice($orders, 0, 5);
                 <span>Layanan</span>
             </a>
             <?php if($current_role == 'owner'): ?>
-            <a href="index.php?page=karyawan" class="nav-item">
+            <!-- <a href="index.php?page=karyawan" class="nav-item">
                 <div class="nav-icon bg-green" style="width: 44px; height: 44px;"><i class="fas fa-user-tie"></i></div>
                 <span>Karyawan</span>
-            </a>
+            </a> -->
             <a href="index.php?page=laporan" class="nav-item">
                 <div class="nav-icon bg-orange" style="width: 44px; height: 44px;"><i class="fas fa-wallet"></i></div>
                 <span>Laporan</span>

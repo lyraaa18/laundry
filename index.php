@@ -44,7 +44,7 @@ $settings = $all_settings[0] ?? [
 ];
 if ($role == 'superadmin') {
     $settings = [
-        'business_name' => 'Laundry SaaS Central',
+        'business_name' => 'Laundry ',
         'business_address' => 'Pusat Kendali Sistem',
         'business_phone' => '0800-SYSTEM',
         'receipt_note' => 'Dashboard Administrasi Global'
@@ -71,12 +71,14 @@ $bt_scope_legacy = (string)($_SESSION['owner_id'] ?? $_SESSION['user_id'] ?? 'gl
     <link rel="stylesheet" href="assets/css/dashboard.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <script src="assets/js/html5-qrcode.min.js"></script>
+    <?php if (ENABLE_PRINTER_FEATURE): ?>
     <?php /* Web Bluetooth dipasang sekali untuk semua halaman: reconnect otomatis saat refresh/pindah menu */ ?>
     <script>
     window.__LAUNDRY_BT_SCOPE__ = <?php echo json_encode($bt_scope); ?>;
     window.__LAUNDRY_BT_SCOPE_LEGACY__ = <?php echo json_encode($bt_scope_legacy); ?>;
     </script>
     <script src="assets/js/bt-printer-connection.js"></script>
+    <?php endif; ?>
 </head>
 <body>
 <style>
@@ -117,7 +119,7 @@ $bt_scope_legacy = (string)($_SESSION['owner_id'] ?? $_SESSION['user_id'] ?? 'gl
                 <div class="logo">
                     <?php if($role == 'superadmin'): ?>
                         <i class="fas fa-shield-alt" style="color: #818cf8;"></i>
-                        <span>SaaS Admin</span>
+                        <span>Admin</span>
                         <div style="font-size: 0.5rem; background: #818cf8; color: white; padding: 2px 6px; border-radius: 4px; position: absolute; top: 12px; right: 20px; letter-spacing: 1px;">GLOBAL</div>
                     <?php else: ?>
                         <i class="fas fa-wind"></i>
@@ -154,9 +156,9 @@ $bt_scope_legacy = (string)($_SESSION['owner_id'] ?? $_SESSION['user_id'] ?? 'gl
                     <a href="index.php?page=laporan" class="<?php echo ($page == 'laporan') ? 'active' : ''; ?>">
                         <i class="fas fa-wallet" style="color: #6366f1;"></i> <span>Laporan</span>
                     </a>
-                    <a href="index.php?page=karyawan" class="<?php echo ($page == 'karyawan') ? 'active' : ''; ?>">
+                    <!-- <a href="index.php?page=karyawan" class="<?php echo ($page == 'karyawan') ? 'active' : ''; ?>">
                         <i class="fas fa-user-tie" style="color: #10b981;"></i> <span>Karyawan</span>
-                    </a>
+                    </a> -->
                     <?php endif; ?>
                     <a href="index.php?page=layanan" class="<?php echo ($page == 'layanan') ? 'active' : ''; ?>">
                         <i class="fas fa-concierge-bell" style="color: #f59e0b;"></i> <span>Layanan</span>
@@ -198,7 +200,7 @@ $bt_scope_legacy = (string)($_SESSION['owner_id'] ?? $_SESSION['user_id'] ?? 'gl
                 case 'layanan': include 'views/layanan.php'; break;
                 case 'parfum': include 'views/parfum.php'; break;
                 case 'laporan': include 'views/laporan.php'; break;
-                case 'karyawan': include 'views/karyawan.php'; break;
+                // case 'karyawan': include 'views/karyawan.php'; break;
                 case 'pengaturan': include 'views/pengaturan.php'; break;
                 default: include 'views/dashboard.php'; break;
             }
@@ -375,13 +377,20 @@ $bt_scope_legacy = (string)($_SESSION['owner_id'] ?? $_SESSION['user_id'] ?? 'gl
                         <div class="drop-item" onclick="selItem('Payment', 'Cash', 'Cash (Tunai)')">
                             <i class="fas fa-money-bill-wave" style="color: #10b981; width: 20px;"></i> Cash (Tunai)
                         </div>
-                        <div class="drop-item" onclick="selItem('Payment', 'Transfer', 'Transfer Bank (TF)')">
+                        <!-- <div class="drop-item" onclick="selItem('Payment', 'Transfer', 'Transfer Bank (TF)')">
                             <i class="fas fa-exchange-alt" style="color: #6366f1; width: 20px;"></i> Transfer Bank (TF)
-                        </div>
+                        </div> -->
                         <div class="drop-item" onclick="selItem('Payment', 'QRIS', 'QRIS')">
                             <i class="fas fa-qrcode" style="color: #f59e0b; width: 20px;"></i> QRIS
                         </div>
                     </div>
+                </div>
+
+                <div id="qrisBoxPayment" style="display: none; background: #fffbeb; border: 1px solid #fde68a; border-radius: 18px; padding: 16px; text-align: center; margin-top: 12px;">
+                    <div style="font-size: 0.8rem; font-weight: 800; color: #92400e; margin-bottom: 10px;">
+                        <i class="fas fa-qrcode"></i> Scan QRIS untuk Pembayaran
+                    </div>
+                    <img src="assets/qris.jpeg" alt="QRIS Pembayaran" style="width: 100%; max-width: 260px; height: auto; border-radius: 12px; border: 1px solid #fcd34d; background: #fff; display: block; margin: 0 auto;">
                 </div>
 
                 <div class="form-group" style="margin-top: 15px;">
@@ -402,11 +411,11 @@ $bt_scope_legacy = (string)($_SESSION['owner_id'] ?? $_SESSION['user_id'] ?? 'gl
                 <!-- Pemilihan Petugas (Hanya untuk Owner) -->
                 <?php if($role == 'owner'): ?>
                 <div class="form-group" style="margin-top: 15px;">
-                    <label>Petugas Pelaksana</label>
+                    <!-- <label>Petugas Pelaksana</label>
                     <div class="select-premium" onclick="toggleDrop('dropStaff')">
                         <span id="txtStaff"><?php echo $_SESSION['name']; ?> (Anda)</span>
                         <i class="fas fa-user-tie"></i>
-                    </div>
+                    </div> -->
                     <input type="hidden" name="staff_ironing" id="valStaff" value="<?php echo $_SESSION['name']; ?>">
                     <div id="dropStaff" class="dropdown-box">
                         <div class="drop-item" onclick="selItem('Staff', '<?php echo htmlspecialchars($_SESSION['name']); ?>', '<?php echo htmlspecialchars($_SESSION['name']); ?> (Anda)')">
@@ -475,12 +484,12 @@ $bt_scope_legacy = (string)($_SESSION['owner_id'] ?? $_SESSION['user_id'] ?? 'gl
                     </div>
                     Laporan
                 </a>
-                <a href="index.php?page=karyawan" onclick="toggleModal('menuModal',false)" style="display:flex; flex-direction:column; align-items:center; gap:8px; background:#f0fdf4; padding:18px 10px; border-radius:20px; text-decoration:none; color:#334155; font-size:0.78rem; font-weight:700; text-align:center; transition:0.2s;">
+                <!-- <a href="index.php?page=karyawan" onclick="toggleModal('menuModal',false)" style="display:flex; flex-direction:column; align-items:center; gap:8px; background:#f0fdf4; padding:18px 10px; border-radius:20px; text-decoration:none; color:#334155; font-size:0.78rem; font-weight:700; text-align:center; transition:0.2s;">
                     <div style="width:48px;height:48px;background:#dcfce7;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:#10b981;">
                         <i class="fas fa-user-tie"></i>
                     </div>
                     Karyawan
-                </a>
+                </a> -->
                 <?php endif; ?>
 
                 <a href="index.php?page=layanan" onclick="toggleModal('menuModal',false)" style="display:flex; flex-direction:column; align-items:center; gap:8px; background:#fffbeb; padding:18px 10px; border-radius:20px; text-decoration:none; color:#334155; font-size:0.78rem; font-weight:700; text-align:center; transition:0.2s;">
@@ -505,6 +514,7 @@ $bt_scope_legacy = (string)($_SESSION['owner_id'] ?? $_SESSION['user_id'] ?? 'gl
                     Pengaturan
                 </a>
                 <?php endif; ?>
+                <?php if (ENABLE_PRINTER_FEATURE): ?>
                 <?php if($page == 'pesanan'): ?>
                 <a href="javascript:void(0)" onclick="toggleModal('menuModal',false); toggleModal('bluetoothMenuModal', true);" style="display:flex; flex-direction:column; align-items:center; gap:8px; background:#eff6ff; padding:18px 10px; border-radius:20px; text-decoration:none; color:#1e3a8a; font-size:0.78rem; font-weight:700; text-align:center; transition:0.2s;">
                     <div style="width:48px;height:48px;background:#dbeafe;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:#2563eb;">
@@ -519,6 +529,7 @@ $bt_scope_legacy = (string)($_SESSION['owner_id'] ?? $_SESSION['user_id'] ?? 'gl
                     </div>
                     Buka Menu Printer
                 </a>
+                <?php endif; ?>
                 <?php endif; ?>
                 <!-- Tombol Install PWA -->
                 <div id="installBtnMobile" style="display:none; flex-direction:column; align-items:center; gap:8px; background:#fff1f2; padding:18px 10px; border-radius:20px; text-decoration:none; color:#e11d48; font-size:0.78rem; font-weight:700; text-align:center; transition:0.2s; cursor:pointer; border: 1px solid #fee2e2;">
@@ -535,7 +546,7 @@ $bt_scope_legacy = (string)($_SESSION['owner_id'] ?? $_SESSION['user_id'] ?? 'gl
         </div>
     </div>
 
-    <?php if($page != 'pesanan'): ?>
+    <?php if(ENABLE_PRINTER_FEATURE && $page != 'pesanan'): ?>
     <div id="bluetoothMenuModalGlobal" class="modal-pro">
         <div class="modal-content" style="max-width: 380px; text-align: left;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
@@ -730,6 +741,12 @@ $bt_scope_legacy = (string)($_SESSION['owner_id'] ?? $_SESSION['user_id'] ?? 'gl
         const t = document.getElementById("txt"+type);
         if(v) v.value = val; 
         if(t) t.innerText = txt; 
+        if (type === 'Payment' || type === 'PayMethod') {
+            const qrisBox = document.getElementById("qrisBox" + type);
+            if (qrisBox) {
+                qrisBox.style.display = (val === 'QRIS') ? 'block' : 'none';
+            }
+        }
         document.querySelectorAll(".dropdown-box").forEach(d => d.classList.remove("show")); 
     }
     

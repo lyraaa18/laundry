@@ -70,7 +70,7 @@
                 });
                 global.localStorage.setItem(BT_DEVICE_LIST_KEY, JSON.stringify(merged));
             }
-        } catch (err) {}
+        } catch (err) { }
     }
 
     function getStorageCandidates() {
@@ -95,7 +95,7 @@
                         if (all.indexOf(id) === -1) all.push(id);
                     });
                 }
-            } catch (err) {}
+            } catch (err) { }
         });
         return all;
     }
@@ -110,7 +110,7 @@
                 return;
             }
             var ping = new Uint8Array([0x10, 0x04, 0x01]);
-            btWriteCharacteristic.writeValue(ping).catch(function () {});
+            btWriteCharacteristic.writeValue(ping).catch(function () { });
         }, 5000);
     }
 
@@ -157,7 +157,7 @@
                 },
                 extra || {}
             );
-        } catch (_) {}
+        } catch (_) { }
     }
 
     function getBluetoothEnvInfo() {
@@ -249,7 +249,7 @@
 
             var activeId = global.localStorage.getItem(BT_STORAGE_KEY) || getStorageCandidates();
             if (activeId) picker.value = activeId;
-        }).catch(function () {});
+        }).catch(function () { });
     }
 
     function connectKnownPrinter() {
@@ -379,7 +379,7 @@
         }
 
         btReconnectTimer = setTimeout(function () {
-            silentReconnect(targetId).catch(function () {});
+            silentReconnect(targetId).catch(function () { });
         }, delay);
     }
 
@@ -535,8 +535,8 @@
                 }
                 bar.style.display = 'block';
             } else {
-                bar.innerHTML = '<span style="color:#64748b;">●</span> Printer belum dipasang';
-                bar.style.display = 'block';
+                // bar.innerHTML = '<span style="color:#64748b;">●</span> Printer belum dipasang';
+                // bar.style.display = 'block';
             }
             bar.style.background = 'rgba(15,23,42,0.92)';
             bar.style.cursor = 'default';
@@ -685,20 +685,20 @@
         updateBluetoothUi();
         updateFloatingBtStatus();
         refreshKnownPrinters().then(function () {
-            warmupBluetoothReconnect().catch(function () {});
+            warmupBluetoothReconnect().catch(function () { });
         });
     });
 
     global.addEventListener('pageshow', function () {
         if (!canUseWebBluetooth()) return;
-        warmupBluetoothReconnect().catch(function () {});
-        refreshKnownPrinters().catch(function () {});
+        warmupBluetoothReconnect().catch(function () { });
+        refreshKnownPrinters().catch(function () { });
     });
 
     document.addEventListener('visibilitychange', function () {
         if (document.visibilityState === 'visible') {
             if (!btReady) {
-                warmupBluetoothReconnect().catch(function () {});
+                warmupBluetoothReconnect().catch(function () { });
             }
             updateBluetoothUi();
             updateFloatingBtStatus();
@@ -707,7 +707,7 @@
 
     global.addEventListener('focus', function () {
         if (!btReady) {
-            warmupBluetoothReconnect().catch(function () {});
+            warmupBluetoothReconnect().catch(function () { });
         }
         updateBluetoothUi();
         updateFloatingBtStatus();

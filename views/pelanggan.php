@@ -101,7 +101,7 @@ usort($customers, function($a, $b) {
             </div>
             <div class="form-group">
                 <label>Nomor WhatsApp</label>
-                <input type="text" name="phone" required placeholder="0812xxxx" style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #e2e8f0;">
+                <input type="text" name="phone" required placeholder="62812xxxx" style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #e2e8f0;">
             </div>
             <div class="form-group">
                 <label>Alamat (Opsional)</label>

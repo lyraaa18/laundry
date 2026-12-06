@@ -346,6 +346,11 @@ class MysqlDB {
     }
 }
 
+// Feature flag: ubah ke true untuk mengaktifkan kembali fitur Printer Bluetooth & Cetak Nota
+if (!defined('ENABLE_PRINTER_FEATURE')) {
+    define('ENABLE_PRINTER_FEATURE', false);
+}
+
 // Alias untuk menjaga backward compatibility penuh
 class JsonDB extends MysqlDB {}
 class Database extends MysqlDB {}

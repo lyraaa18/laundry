@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Login | Laundry SaaS Pro</title>
+    <title>Login | Laundry</title>
     <link rel="icon" type="image/png" href="assets/logo.png">
     <link rel="stylesheet" href="style.css">
     <link rel="manifest" href="manifest.json">
@@ -70,11 +70,6 @@
             </div>
             <button type="submit" class="btn-login">Masuk Sekarang</button>
         </form>
-
-
-        <div style="margin-top: 30px; font-size: 0.7rem; color: #475569;">
-            &copy; 2026 Laundry SaaS Central
-        </div>
     </div>
 
     <script>
